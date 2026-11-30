@@ -14,6 +14,11 @@ import RideIntro from '@/app/components/RideIntro';
 
 export const dynamic = 'force-dynamic';
 
+function duration(sec) {
+  const t = Math.round(Number(sec) || 0);
+  const h = Math.floor(t / 3600), m = Math.floor((t % 3600) / 60), x = t % 60;
+  return h ? `${h}:${String(m).padStart(2, '0')}:${String(x).padStart(2, '0')}` : `${m}:${String(x).padStart(2, '0')}`;
+}
 const SPORT = { Ride: 'Jízda', GravelRide: 'Gravel', MountainBikeRide: 'MTB', Run: 'Běh', TrailRun: 'Trailový běh' };
 
 // Detail aktivity: data se při zobrazení načtou živě ze Stravy (nic navíc se neukládá),
@@ -51,11 +56,11 @@ export default async function Svih({ params, searchParams }) {
   const elevation = s?.total_elevation_gain ?? Number(a.elevation_m);
   const isRun = ['Run', 'TrailRun', 'VirtualRun'].includes(a.sport_type);
 
-  // Záměrně jen to, co Kopec potřebuje (km → Kč, převýšení kvůli pochvalám). Mapa, tempo, tep, výkon
+  // Záměrně jen vzdálenost (km → Kč) a čas (Martin 30. 11.). Mapa, tempo, tep, výkon, převýšení
   // jsou na Stravě – Kopec ji má doplňovat, ne kopírovat (důležité i pro review kapacity u Stravy).
   const stats = [
     ['Vzdálenost', `${fmtKm(distance / 1000)} km`],
-    ['Převýšení', `${Math.round(elevation)} m`],
+    ['Čas', duration(s?.moving_time ?? a.moving_time_s)],
   ];
 
   const date = new Date(a.start_local + 'Z').toLocaleDateString('cs-CZ', {
