@@ -27,8 +27,8 @@ export default function Privacy() {
         </ul>
         <p>
           Měsíční součty, výpisy a rekordy aplikace načítá ze Stravy vždy ve chvíli, kdy je potřebuje, a trvale je
-          neukládá. Při otevření detailu jízdy se navíc živě načtou její podrobnosti (mapa trasy, rychlost, tep,
-          výkon, nadmořská výška, zařízení). Zobrazí se jen tobě a neukládají se. Místo startu se neukládá vůbec, použije se jen jednou k zjištění teploty (viz níže).
+          neukládá. Při otevření detailu jízdy se ze Stravy živě načte daná aktivita a zobrazí
+          se z ní jen název, vzdálenost, převýšení a zařízení. Vidíš to jen ty a nic z toho se neukládá. Místo startu se neukládá vůbec, použije se jen jednou k zjištění teploty (viz níže).
         </p>
 
         <h2>Proč a na jakém základě</h2>
