@@ -9,17 +9,11 @@ import { fmtKm } from '@/lib/stats';
 import { validToken, getActivity, toRow } from '@/lib/strava';
 import DonationCard from '@/app/components/DonationCard';
 import ShareButton from '@/app/components/ShareButton';
-import RouteMap from '@/app/components/RouteMap';
 import { pickRecipientId, getRecipient } from '@/lib/recipients';
 import RideIntro from '@/app/components/RideIntro';
 
 export const dynamic = 'force-dynamic';
 
-const kmh = (ms) => (ms * 3.6).toLocaleString('cs-CZ', { maximumFractionDigits: 1, minimumFractionDigits: 1 });
-function duration(s) {
-  const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
-  return h ? `${h}:${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}` : `${m}:${String(sec).padStart(2, '0')}`;
-}
 const SPORT = { Ride: 'Jízda', GravelRide: 'Gravel', MountainBikeRide: 'MTB', Run: 'Běh', TrailRun: 'Trailový běh' };
 
 // Detail aktivity: data se při zobrazení načtou živě ze Stravy (nic navíc se neukládá),
@@ -54,25 +48,15 @@ export default async function Svih({ params, searchParams }) {
   if (!a) notFound();
 
   const distance = s?.distance ?? Number(a.distance_m);
-  const moving = s?.moving_time ?? a.moving_time_s;
   const elevation = s?.total_elevation_gain ?? Number(a.elevation_m);
-  const avgSpeed = s?.average_speed ?? (moving ? distance / moving : 0);
-  const isRun = ['Run', 'TrailRun'].includes(a.sport_type);
-  const pace = (ms) => { const spk = 1000 / ms; return `${Math.floor(spk / 60)}:${String(Math.round(spk % 60)).padStart(2, '0')} /km`; };
+  const isRun = ['Run', 'TrailRun', 'VirtualRun'].includes(a.sport_type);
 
+  // Záměrně jen to, co Kopec potřebuje (km → Kč, převýšení kvůli pochvalám). Mapa, tempo, tep, výkon
+  // jsou na Stravě – Kopec ji má doplňovat, ne kopírovat (důležité i pro review kapacity u Stravy).
   const stats = [
     ['Vzdálenost', `${fmtKm(distance / 1000)} km`],
-    ['Čas v pohybu', duration(moving)],
-    [isRun ? 'Ø tempo' : 'Ø rychlost', isRun ? pace(avgSpeed) : `${kmh(avgSpeed)} km/h`],
     ['Převýšení', `${Math.round(elevation)} m`],
   ];
-  if (s?.max_speed && !isRun) stats.push(['Max. rychlost', `${kmh(s.max_speed)} km/h`]);
-  if (s?.elapsed_time && s.elapsed_time > moving) stats.push(['Celkový čas', duration(s.elapsed_time)]);
-  if (s?.average_heartrate) stats.push(['Ø tep', `${Math.round(s.average_heartrate)} bpm`]);
-  if (s?.max_heartrate) stats.push(['Max. tep', `${Math.round(s.max_heartrate)} bpm`]);
-  if (s?.average_watts) stats.push([s.device_watts ? 'Ø výkon' : 'Ø výkon (odhad)', `${Math.round(s.average_watts)} W`]);
-  if (s?.kilojoules) stats.push(['Práce', `${Math.round(s.kilojoules)} kJ`]);
-  if (s?.elev_high != null) stats.push(['Nejvyšší bod', `${Math.round(s.elev_high)} m n. m.`]);
 
   const date = new Date(a.start_local + 'Z').toLocaleDateString('cs-CZ', {
     weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC',
@@ -122,9 +106,8 @@ export default async function Svih({ params, searchParams }) {
         defaultId={pickRecipientId(null, athlete)}
       />
 
-      <h2 className="section-title">Detail jízdy</h2>
+      <h2 className="section-title">Jízda</h2>
       <section className="card activity-card">
-        <RouteMap polyline={s?.map?.summary_polyline} />
         <dl className="stats-grid">
           {stats.map(([k, v]) => (
             <div key={k}><dt>{k}</dt><dd>{v}</dd></div>
