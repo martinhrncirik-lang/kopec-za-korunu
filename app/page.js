@@ -60,27 +60,28 @@ export default async function Home({ searchParams }) {
   // Pojistka: doplní jízdy, které nedorazily přes webhook. Běží až po odeslání stránky, ať se nečeká.
   after(() => syncRecent(athlete).catch((e) => console.error('sync', e)));
 
-  // Posledních ~6 měsíců živě ze Stravy (nic se neukládá): tento měsíc, poslední jízdy, seznam výpisů.
+  // Data ze Stravy se nečekají: stránka (fotka, dar, pozvánka) se ukáže hned a čísla
+  // se dotáhnou do stejné stránky, jakmile Strava odpoví (2. 12.: start 11–16 s).
+  const data = loadHome(athlete).catch((e) => { console.error('history', e); return null; });
+  return <HomeView athlete={athlete} data={data} />;
+}
+
+// Posledních ~6 měsíců živě ze Stravy (nic se neukládá): tento měsíc, poslední jízdy, seznam výpisů.
+async function loadHome(athlete) {
   const month = currentMonth();
-  let rows = [];
-  try { rows = await fetchMonths(athlete, monthMinus(month, 6), month); } catch (e) { console.error('history', e); }
+  // Prvních 5 dní v měsíci: karta s výpisem za minulý měsíc (pojistka, kdyby notifikace nedorazila).
+  const dayOfMonth = Number(new Intl.DateTimeFormat('cs-CZ', { timeZone: 'Europe/Prague', day: 'numeric' }).format(new Date()));
+  // Jeden dotaz na historii: v prvních 5 dnech rovnou 13 měsíců (hodnocení minulého měsíce), jinak 6.
+  const rows = await fetchMonths(athlete, monthMinus(month, dayOfMonth <= 5 ? 13 : 6), month);
   const { km, count } = summarize(rows, month);
   const latest = rows.slice(-5).reverse();
   const praise = await praiseFor(latest.map((r) => r.strava_id));
   const recent = latest.map((r) => ({ ...r, ...(praise.get(String(r.strava_id)) || { praise: null, praise_strong: false }) }));
   const czk = Math.round(km * RATE_CZK_PER_KM);
-  const months = [...new Set(rows.map((r) => r.month))].filter((m) => m !== month).reverse().slice(0, 6);
-  // Prvních 5 dní v měsíci: karta s výpisem za minulý měsíc (pojistka, kdyby notifikace nedorazila).
-  const dayOfMonth = Number(new Intl.DateTimeFormat('cs-CZ', { timeZone: 'Europe/Prague', day: 'numeric' }).format(new Date()));
+  const months = [...new Set(rows.map((r) => r.month))].filter((m) => m !== month && m >= monthMinus(month, 6)).reverse().slice(0, 6);
   const lastMonth = previousMonth(month);
   const last = dayOfMonth <= 5 ? summarize(rows, lastMonth) : null;
   let verdict = null;
-  if (last?.count) { try { verdict = await monthVerdictFor(athlete, lastMonth); } catch (e) { console.error('verdict', e); } }
-
-  return (
-    <HomeView
-      athlete={athlete} month={month} km={km} count={count} czk={czk}
-      recent={recent} months={months} last={last} lastMonth={lastMonth} verdict={verdict}
-    />
-  );
+  if (last?.count) { try { verdict = await monthVerdictFor(athlete, lastMonth, rows); } catch (e) { console.error('verdict', e); } }
+  return { month, km, count, czk, recent, months, last, lastMonth, verdict };
 }

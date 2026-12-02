@@ -558,3 +558,7 @@ body:has(.photo-hero.home) > .top { display: none; } /* bez lišty s logem, aby 
 .page-loading-coin { width: 56px; height: 56px; animation: kzk-spin 1.1s linear infinite; }
 @keyframes kzk-spin { from { transform: rotateY(0); } to { transform: rotateY(360deg); } }
 @media (prefers-reduced-motion: reduce) { .page-loading-coin { animation: none; } }
+
+/* Hlavní stránka: čísla ze Stravy se dotahují (Suspense v HomeView) */
+.photo-km.loading { opacity: .55; animation: kzk-pulse 1.2s ease-in-out infinite; }
+@keyframes kzk-pulse { 50% { opacity: .25; } }
