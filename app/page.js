@@ -62,20 +62,22 @@ export default async function Home({ searchParams }) {
 
   // Posledních ~6 měsíců živě ze Stravy (nic se neukládá): tento měsíc, poslední jízdy, seznam výpisů.
   const month = currentMonth();
+  // Prvních 5 dní v měsíci: karta s výpisem za minulý měsíc (pojistka, kdyby notifikace nedorazila).
+  const dayOfMonth = Number(new Intl.DateTimeFormat('cs-CZ', { timeZone: 'Europe/Prague', day: 'numeric' }).format(new Date()));
+  // Jeden dotaz na historii: v prvních 5 dnech rovnou 13 měsíců (hodnocení minulého měsíce), jinak 6.
+  // Dřív se v prvních dnech stahovalo zvlášť 6 a pak ještě 13 měsíců.
   let rows = [];
-  try { rows = await fetchMonths(athlete, monthMinus(month, 6), month); } catch (e) { console.error('history', e); }
+  try { rows = await fetchMonths(athlete, monthMinus(month, dayOfMonth <= 5 ? 13 : 6), month); } catch (e) { console.error('history', e); }
   const { km, count } = summarize(rows, month);
   const latest = rows.slice(-5).reverse();
   const praise = await praiseFor(latest.map((r) => r.strava_id));
   const recent = latest.map((r) => ({ ...r, ...(praise.get(String(r.strava_id)) || { praise: null, praise_strong: false }) }));
   const czk = Math.round(km * RATE_CZK_PER_KM);
-  const months = [...new Set(rows.map((r) => r.month))].filter((m) => m !== month).reverse().slice(0, 6);
-  // Prvních 5 dní v měsíci: karta s výpisem za minulý měsíc (pojistka, kdyby notifikace nedorazila).
-  const dayOfMonth = Number(new Intl.DateTimeFormat('cs-CZ', { timeZone: 'Europe/Prague', day: 'numeric' }).format(new Date()));
+  const months = [...new Set(rows.map((r) => r.month))].filter((m) => m !== month && m >= monthMinus(month, 6)).reverse().slice(0, 6);
   const lastMonth = previousMonth(month);
   const last = dayOfMonth <= 5 ? summarize(rows, lastMonth) : null;
   let verdict = null;
-  if (last?.count) { try { verdict = await monthVerdictFor(athlete, lastMonth); } catch (e) { console.error('verdict', e); } }
+  if (last?.count) { try { verdict = await monthVerdictFor(athlete, lastMonth, rows); } catch (e) { console.error('verdict', e); } }
 
   return (
     <HomeView
