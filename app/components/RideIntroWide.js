@@ -12,7 +12,7 @@ import { introTexts } from '@/lib/praise-fun';
 // Geometrie se počítá z velikosti obrazovky, takže sedí na telefonu i na monitoru.
 // Klepnutím lze kdykoli přeskočit. Při „omezit pohyb" se nezobrazí vůbec.
 
-const TOTAL_MS = 7800; // po této době se sama odsune
+const READY_MS = 5500; // pak je všechno vidět; dál čeká na klepnutí (Marek: samo se to zavíralo moc rychle)
 const EXIT_MS = 550;
 
 function useCountUp(target, start, duration, run) {
@@ -157,6 +157,7 @@ export default function RideIntroWide({ km, elevation, praise, strong, amount, f
   const [geo, setGeo] = useState(null);
   const [panelTop, setPanelTop] = useState(null);
   const timer = useRef();
+  const [ready, setReady] = useState(false);
   const topRef = useRef();
   const t = introTexts({ praise, isRun, seed, variant });
   const { terrain, finish, mood } = t.scene;
@@ -178,7 +179,7 @@ export default function RideIntroWide({ km, elevation, praise, strong, amount, f
     setGeo(buildScene(window.innerWidth, window.innerHeight, terrain, finish, stoneLabel));
     setPhase('play'); // animace se vykreslí až teď, takže začne od začátku
     document.body.style.overflow = 'hidden';
-    timer.current = setTimeout(() => setPhase('exit'), TOTAL_MS);
+    timer.current = setTimeout(() => setReady(true), READY_MS);
     const buzz = setTimeout(() => navigator.vibrate?.([30, 60, 30]), 4300); // Android; iPhone ignoruje
     return () => { clearTimeout(timer.current); clearTimeout(buzz); document.body.style.overflow = ''; };
   }, []);
@@ -287,7 +288,7 @@ export default function RideIntroWide({ km, elevation, praise, strong, amount, f
         <p className="ri-sub">{t.gratitude}</p>
       </div>
 
-      <p className="ri-skip" style={wide ? { left: panelLeft, width: panelRight - panelLeft } : { left: 0, right: 0 }}>Klepnutím pokračovat</p>
+      <p className={`ri-skip${ready ? ' ready' : ''}`} style={wide ? { left: panelLeft, width: panelRight - panelLeft } : { left: 0, right: 0 }}>{ready ? 'Klepni a pokračuj' : 'Klepnutím pokračovat'}</p>
     </div>
   );
 }

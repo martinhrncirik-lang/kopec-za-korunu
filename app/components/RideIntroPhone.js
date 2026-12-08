@@ -10,7 +10,7 @@ import { introTexts } from '@/lib/praise-fun';
 // a větu o vděku. Pak zlatá mince s částkou. Klepnutím lze kdykoli přeskočit.
 // Při „omezit pohyb" v telefonu se nezobrazí vůbec.
 
-const TOTAL_MS = 7400; // po této době se sama odsune
+const READY_MS = 5000; // pak je všechno vidět; dál čeká na klepnutí (Marek: samo se to zavíralo moc rychle)
 const EXIT_MS = 550;
 
 function useCountUp(target, start, duration, run) {
@@ -109,6 +109,7 @@ function markSeen(id) {
 export default function RideIntroPhone({ km, elevation, praise, strong, amount, forWhom, isRun, seed, variant, always = false }) {
   const [phase, setPhase] = useState('check'); // check | play | exit | done
   const timer = useRef();
+  const [ready, setReady] = useState(false);
   const t = introTexts({ praise, isRun, seed, variant });
   const { terrain, finish, mood } = t.scene;
   const land = TERRAIN[terrain];
@@ -128,7 +129,7 @@ export default function RideIntroPhone({ km, elevation, praise, strong, amount, 
     }
     setPhase('play'); // animace se vykreslí až teď, takže začne od začátku
     document.body.style.overflow = 'hidden';
-    timer.current = setTimeout(() => setPhase('exit'), TOTAL_MS);
+    timer.current = setTimeout(() => setReady(true), READY_MS);
     const buzz = setTimeout(() => navigator.vibrate?.([30, 60, 30]), 3700); // Android; iPhone ignoruje
     return () => { clearTimeout(timer.current); clearTimeout(buzz); document.body.style.overflow = ''; };
   }, []);
@@ -225,7 +226,7 @@ export default function RideIntroPhone({ km, elevation, praise, strong, amount, 
         <p className="rm-sub">{t.gratitude}</p>
       </div>
 
-      <p className="rm-skip">Klepnutím pokračovat</p>
+      <p className={`rm-skip${ready ? ' ready' : ''}`}>{ready ? 'Klepni a pokračuj' : 'Klepnutím pokračovat'}</p>
     </div>
   );
 }
