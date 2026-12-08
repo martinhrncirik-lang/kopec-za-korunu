@@ -562,3 +562,7 @@ body:has(.photo-hero.home) > .top { display: none; } /* bez lišty s logem, aby 
 /* Hlavní stránka: čísla ze Stravy se dotahují (Suspense v HomeView) */
 .photo-km.loading { opacity: .55; animation: kzk-pulse 1.2s ease-in-out infinite; }
 @keyframes kzk-pulse { 50% { opacity: .25; } }
+
+/* Animace se sama nezavírá – po dohrání výraznější výzva (8. 12.) */
+.rm-skip.ready, .ri-skip.ready { font-weight: 700; font-size: .95rem; color: #1f3a2a; text-shadow: 0 0 8px rgba(255,255,255,.8); animation: kzk-tap 1.6s ease-in-out infinite; }
+@keyframes kzk-tap { 0%, 100% { opacity: .55; transform: translateY(0); } 50% { opacity: 1; transform: translateY(-3px); } }
