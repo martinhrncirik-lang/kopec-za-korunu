@@ -73,3 +73,8 @@ alter table athletes add column if not exists welcomed_at timestamptz;
 
 -- 10. 11. 2026: příjmení (jen pro přehled autora)
 alter table athletes add column if not exists lastname text;
+
+-- 8. 12. 2026: systém zařízení (iPhone / Android / počítač) – jen pro přehled autora
+alter table athletes add column if not exists last_device text;
+alter table athletes add column if not exists last_device_at timestamptz;
+alter table push_subscriptions add column if not exists device text;

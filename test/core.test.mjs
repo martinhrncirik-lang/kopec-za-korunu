@@ -246,3 +246,21 @@ test('monthVerdictFor: z předaných řádků, měsíce před první jízdou se 
   assert.match(v, /od září/);
   assert.equal(await monthVerdictFor({ id: 1 }, '2026-08', rows), null);
 });
+
+// 8. 12. 2026: systém zařízení pro Přehled autora
+import { deviceFromUA, deviceFromEndpoint, devicesFor } from '../lib/device.js';
+test('deviceFromUA rozpozná iPhone, Android a počítač', () => {
+  assert.equal(deviceFromUA('Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148'), 'iPhone');
+  assert.equal(deviceFromUA('Mozilla/5.0 (Linux; Android 15; Pixel 8) AppleWebKit/537.36 Chrome/131 Mobile Safari/537.36'), 'Android');
+  assert.equal(deviceFromUA('Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131'), 'počítač');
+  assert.equal(deviceFromUA('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Safari/605'), 'počítač');
+  assert.equal(deviceFromUA(''), null);
+});
+test('devicesFor: přesný údaj má přednost před odhadem z notifikací', () => {
+  assert.equal(deviceFromEndpoint('https://web.push.apple.com/abc'), 'Apple');
+  assert.equal(deviceFromEndpoint('https://fcm.googleapis.com/fcm/send/x'), 'Chrome');
+  assert.deepEqual(devicesFor('iPhone', [{ endpoint: 'https://web.push.apple.com/a' }]), ['iPhone']);
+  assert.deepEqual(devicesFor(null, [{ endpoint: 'https://web.push.apple.com/a' }]), ['Apple?']);
+  assert.deepEqual(devicesFor(null, [{ endpoint: 'https://fcm.googleapis.com/x', device: 'Android' }]), ['Android']);
+  assert.deepEqual(devicesFor(null, []), []);
+});

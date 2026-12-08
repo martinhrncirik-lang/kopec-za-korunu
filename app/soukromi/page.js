@@ -4,7 +4,7 @@ import BackLink from '@/app/components/BackLink';
 export const metadata = { title: 'Soukromí – Kopec za korunu' };
 
 const EMAIL = 'martin.hrncirik@gmail.com';
-const UPDATED = '26. 11. 2026';
+const UPDATED = '8. 12. 2026';
 
 export default function Privacy() {
   return (
@@ -23,7 +23,7 @@ export default function Privacy() {
         <ul>
           <li><strong>Ze Stravy po tvém souhlasu:</strong> Strava ID, jméno, příjmení, profilový obrázek a tvoje aktivity (kolo a běh včetně trenažéru): druh, datum a čas začátku, vzdálenost, převýšení, čas v pohybu, teplota ze zařízení a místo startu. Přístupové klíče ke Stravě.</li>
           <li><strong>Co zadáš sám:</strong> primárního příjemce daru, jméno do zprávy pro příjemce, režim notifikací, případně vlastní profilový obrázek.</li>
-          <li><strong>Technické údaje:</strong> odběr notifikací tvého zařízení a deník technických zpráv od Stravy (čísla aktivit a výsledek zpracování).</li>
+          <li><strong>Technické údaje:</strong> odběr notifikací tvého zařízení, druh zařízení (iPhone, Android, nebo počítač – zjištěný z prohlížeče, kvůli řešení chyb) a deník technických zpráv od Stravy (čísla aktivit a výsledek zpracování).</li>
         </ul>
         <p>
           Měsíční součty, výpisy a rekordy aplikace načítá ze Stravy vždy ve chvíli, kdy je potřebuje, a trvale je
@@ -39,8 +39,8 @@ export default function Privacy() {
           inteligence ani se neprodávají.
         </p>
         <p>
-          Tvoje data vidíš jen ty. Autor aplikace kvůli provozu a řešení chyb vidí jména připojených sportovců a jejich
-          souhrnná čísla. Aplikace nepřijímá ani nedrží žádné peníze a neví, jestli a komu jsi dar poslal.
+          Tvoje data vidíš jen ty. Autor aplikace kvůli provozu a řešení chyb vidí jména připojených sportovců, jejich
+          souhrnná čísla a druh zařízení. Aplikace nepřijímá ani nedrží žádné peníze a neví, jestli a komu jsi dar poslal.
         </p>
 
         <h2>Kdo se k údajům dostane</h2>
