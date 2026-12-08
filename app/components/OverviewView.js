@@ -1,9 +1,10 @@
 import BackLink from '@/app/components/BackLink';
 import { getRecipient } from '@/lib/recipients';
+import { STRAVA_ATHLETE_LIMIT } from '@/lib/config';
 
 const fmtDate = (d, utc) => d ? new Date(utc ? d + 'Z' : d).toLocaleDateString('cs-CZ', { day: 'numeric', month: 'numeric', timeZone: utc ? 'UTC' : 'Europe/Prague' }) : '–';
 
-export default function OverviewView({ data, limit = 10 }) {
+export default function OverviewView({ data, limit = STRAVA_ATHLETE_LIMIT }) {
   const { rows, lastCron } = data;
   const welcomed = rows.filter((r) => r.welcomed).length;
   const withPush = rows.filter((r) => r.push > 0).length;
