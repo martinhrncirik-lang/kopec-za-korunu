@@ -10,7 +10,8 @@ import { ensureLastname } from '@/lib/strava';
 import { vocative } from '@/lib/vocative';
 import Welcome from './components/Welcome';
 import NotifyStep from './components/NotifyStep';
-import { cookies } from 'next/headers';
+import { cookies, headers } from 'next/headers';
+import { deviceFromUA } from '@/lib/device';
 import { db } from '@/lib/db';
 import HomeView from './components/HomeView';
 import { ensureStravaAvatar } from '@/lib/avatar';
@@ -32,6 +33,19 @@ export default async function Home({ searchParams }) {
   let athlete = athleteId ? await getAthlete(athleteId) : null;
   if (athlete) athlete = await ensureStravaAvatar(athlete);
   if (athlete) athlete = await ensureLastname(athlete);
+
+  // Jaký systém (iPhone / Android / počítač) – jen pro Přehled autora. Zapisuje se po odeslání stránky
+  // a jen při změně; bez sloupce last_device v DB se chyba tiše přejde.
+  if (athlete) {
+    const device = deviceFromUA((await headers()).get('user-agent'));
+    if (device && device !== athlete.last_device) {
+      const id = athlete.id;
+      after(async () => {
+        const { error } = await db().from('athletes').update({ last_device: device, last_device_at: new Date().toISOString() }).eq('id', id);
+        if (error) console.error('last_device', error.message);
+      });
+    }
+  }
 
   // První přihlášení: nejdřív uvítání s filozofií Kopce.
   if (athlete && !athlete.welcomed_at) {
