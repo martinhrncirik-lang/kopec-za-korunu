@@ -566,3 +566,11 @@ body:has(.photo-hero.home) > .top { display: none; } /* bez lišty s logem, aby 
 /* Animace se sama nezavírá – po dohrání výraznější výzva (8. 12.) */
 .rm-skip.ready, .ri-skip.ready { font-weight: 700; font-size: .95rem; color: #1f3a2a; text-shadow: 0 0 8px rgba(255,255,255,.8); animation: kzk-tap 1.6s ease-in-out infinite; }
 @keyframes kzk-tap { 0%, 100% { opacity: .55; transform: translateY(0); } 50% { opacity: 1; transform: translateY(-3px); } }
+
+/* Výzva k notifikacím a návod pro iPhone (8. 12.) */
+.notify-bell { font-size: 3.2rem; line-height: 1; margin-bottom: 14px; }
+.install-guide { text-align: left; margin: 18px 0 8px; }
+.install-guide p { text-align: center; }
+.install-guide ol { margin: 0; padding-left: 1.4em; line-height: 1.7; }
+.install-guide li { margin-bottom: 4px; }
+.install-guide.compact { margin: 6px 0 0; font-size: .92rem; }

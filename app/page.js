@@ -9,6 +9,9 @@ import { fetchMonths, summarize, monthMinus } from '@/lib/history';
 import { ensureLastname } from '@/lib/strava';
 import { vocative } from '@/lib/vocative';
 import Welcome from './components/Welcome';
+import NotifyStep from './components/NotifyStep';
+import { cookies } from 'next/headers';
+import { db } from '@/lib/db';
 import HomeView from './components/HomeView';
 import { ensureStravaAvatar } from '@/lib/avatar';
 import { monthVerdictFor } from '@/lib/monthly';
@@ -33,6 +36,16 @@ export default async function Home({ searchParams }) {
   // První přihlášení: nejdřív uvítání s filozofií Kopce.
   if (athlete && !athlete.welcomed_at) {
     return <Welcome name={athlete.firstname ? vocative(athlete.firstname) : ''} />;
+  }
+
+  // Druhý krok: výzva k notifikacím na švihy – kdo nemá žádné zařízení s notifikacemi
+  // a neřekl „Teď ne" (cookie na 30 dní). Na zařízení, kde už zapnuté jsou, se sama přeskočí.
+  if (athlete) {
+    const later = (await cookies()).get('kzk-notif-later');
+    if (!later) {
+      const { count } = await db().from('push_subscriptions').select('endpoint', { count: 'exact', head: true }).eq('athlete_id', athlete.id);
+      if (!count) return <NotifyStep />;
+    }
   }
 
   if (!athlete) {

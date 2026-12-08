@@ -1,48 +1,17 @@
 'use client';
 import { useEffect, useState } from 'react';
-
-function keyToBytes(base64) {
-  const pad = '='.repeat((4 - (base64.length % 4)) % 4);
-  const raw = atob((base64 + pad).replace(/-/g, '+').replace(/_/g, '/'));
-  return Uint8Array.from([...raw].map((c) => c.charCodeAt(0)));
-}
+import { detectPush, enablePush } from '@/lib/push-client';
+import InstallGuide from './InstallGuide';
 
 export default function PushButton({ compact = false }) {
   const [state, setState] = useState('loading'); // loading | unsupported | ios-install | off | on | denied | error
 
   useEffect(() => {
-    const ios = /iPad|iPhone|iPod/.test(navigator.userAgent);
-    const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
-    if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
-      setState(ios && !standalone ? 'ios-install' : 'unsupported');
-      return;
-    }
-    navigator.serviceWorker.register('/sw.js').then(async (reg) => {
-      if (Notification.permission === 'denied') return setState('denied');
-      const sub = await reg.pushManager.getSubscription();
-      setState(sub ? 'on' : 'off');
-    });
+    detectPush().then(setState).catch(() => setState('unsupported'));
   }, []);
 
   async function enable() {
-    try {
-      const perm = await Notification.requestPermission();
-      if (perm !== 'granted') return setState('denied');
-      const reg = await navigator.serviceWorker.ready;
-      const sub = await reg.pushManager.subscribe({
-        userVisibleOnly: true,
-        applicationServerKey: keyToBytes(process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY),
-      });
-      const res = await fetch('/api/push/subscribe', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(sub),
-      });
-      setState(res.ok ? 'on' : 'error');
-    } catch (e) {
-      console.error(e);
-      setState('error');
-    }
+    setState(await enablePush());
   }
 
   const msg = {
@@ -60,7 +29,7 @@ export default function PushButton({ compact = false }) {
       <section className="card">
         <h2>Notifikace</h2>
         {(state === 'off' || state === 'error') && <button className="btn" onClick={enable}>Zapnout notifikace</button>}
-        {msg && <p className="muted small">{msg}</p>}
+        {state === 'ios-install' ? <InstallGuide compact /> : msg && <p className="muted small">{msg}</p>}
       </section>
     );
   }
@@ -70,7 +39,7 @@ export default function PushButton({ compact = false }) {
       {(state === 'off' || state === 'error') && (
         <button className="btn" onClick={enable}>Zapnout notifikace</button>
       )}
-      {msg && <p className="muted small">{msg}</p>}
+      {state === 'ios-install' ? <InstallGuide /> : msg && <p className="muted small">{msg}</p>}
     </div>
   );
 }
