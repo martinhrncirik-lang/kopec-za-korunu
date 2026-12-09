@@ -75,8 +75,21 @@ test('zima pod 5 °C – silná pochvala s notifikací', () => {
   assert.equal(judge(ride(20, 0, '2026-11-20T08:00:00', { avg_temp: null }), {}), null); // zařízení teplotu neměří
 });
 
-test('slabší pochvaly: ráno, návrat – bez notifikace', () => {
-  assert.equal(judge(ride(20, 0, '2026-10-20T05:42:00'), {}).kind, 'early');
+test('škřivan a sova – s notifikací (jízda i běh)', () => {
+  const e = judge(ride(20, 0, '2026-10-20T05:42:00'), {});
+  assert.equal(e.kind, 'early'); assert.equal(e.strong, true); assert.match(e.text, /^Start v 5:42/);
+  assert.equal(judge(ride(20, 0, '2026-10-20T06:00:00'), {}), null);
+  assert.match(judge(ride(20, 0, '2026-10-20T04:05:00'), {}).text, /^Start ve 4:05/);
+  const late = (start, s, type = 'Ride') => judge({ ...ride(20, 0, start), sport_type: type, moving_time_s: s }, {});
+  const n = late('2026-10-20T21:10:00', 3600);
+  assert.equal(n.kind, 'night'); assert.equal(n.strong, true); assert.match(n.text, /^Dojezd ve 22:10/);
+  assert.match(late('2026-10-20T21:30:00', 1800, 'Run').text, /^Doběh ve 22:00/);
+  assert.equal(late('2026-10-20T21:00:00', 3540), null); // 21:59
+  assert.match(late('2026-10-20T23:30:00', 3600).text, /^Dojezd v 0:30/); // přes půlnoc
+  assert.equal(late('2026-10-20T01:15:00', 1800).kind, 'night'); // start po půlnoci = sova, ne škřivan
+});
+
+test('slabší pochvala: návrat – bez notifikace', () => {
   const c = judge(ride(20, 0, '2026-10-20T08:00:00'), { lastBefore: '2026-10-01' });
   assert.equal(c.kind, 'comeback'); assert.match(c.text, /po 19 dnech/);
 });
@@ -170,6 +183,8 @@ test('druh pochvaly z textu sedí s judge() pro všechny druhy', () => {
     judge(ride(30), { ytdBeforeM: 2985000 }),
     judge(ride(20, 0, '2026-11-20T08:00:00', { avg_temp: -2 }), {}),
     judge(ride(20, 0, '2026-10-20T05:42:00'), {}),
+    judge({ ...ride(20, 0, '2026-10-20T21:30:00'), moving_time_s: 3600 }, {}),
+    judge({ ...run(10, '2026-10-20T21:30:00'), moving_time_s: 3600 }, {}),
     judge(ride(20), { lastBefore: '2026-10-01' }),
   ];
   for (const p of cases) assert.equal(kindFromText(p.text), p.kind, p.text);

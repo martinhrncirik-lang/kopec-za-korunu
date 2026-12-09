@@ -5,7 +5,7 @@ import { fetchPraiseHistory, summarize, forgetAthlete } from '@/lib/history';
 import { validToken, getActivity, getAthleteStats, toRow } from '@/lib/strava';
 import { evaluateActivity, fmtKm } from '@/lib/stats';
 import { notifyAthlete } from '@/lib/push';
-import { headline } from '@/lib/praise-fun';
+import { headline, pushTitle } from '@/lib/praise-fun';
 import { withWeather } from '@/lib/weather';
 import { getRecipient } from '@/lib/recipients';
 import { eraseAthlete } from '@/lib/erase';
@@ -117,7 +117,7 @@ async function handle(ev) {
   sent = 0;
   if (p?.strong && mode !== 'monthly') {
     sent = await notifyAthlete(athlete.id, {
-      title: p.kind === 'winter' ? `${headline('winter', p.text)} 🥶` : 'Tohle byl švih! 🚴',
+      title: pushTitle(p),
       body: `${praise} Pošleš za něj dar?`,
       url: `${APP_URL}/svih/${row.strava_id}?intro=1`,
     });
