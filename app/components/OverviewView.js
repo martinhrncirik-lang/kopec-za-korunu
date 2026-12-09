@@ -26,9 +26,9 @@ export default function OverviewView({ data, limit = STRAVA_ATHLETE_LIMIT }) {
       <section className="card ov-list">
         <h2>Sportovci</h2>
         {rows.map((r) => (
-          <div key={r.name + r.joined} className="ov-row">
+          <div key={r.no} className="ov-row">
             <div className="ov-name">
-              <strong>{r.name}</strong>
+              <span className="muted">#{r.no}</span> <strong>{r.name}</strong>
               <span className="muted small"> od {fmtDate(r.joined)}{r.welcomed ? '' : ' · ⏳ uvítání zatím ne'}</span>
             </div>
             <div className="ov-meta muted small">
