@@ -89,6 +89,17 @@ test('skřivan a sova – s notifikací (jízda i běh)', () => {
   assert.equal(late('2026-10-20T01:15:00', 1800).kind, 'night'); // start po půlnoci = sova, ne skřivan
 });
 
+test('skřivan a sova s notifikací nejvýš jednou za 7 dní', () => {
+  const early = ride(20, 0, '2026-10-15T05:10:00');
+  const night = { ...ride(20, 0, '2026-10-15T21:30:00'), moving_time_s: 3600 };
+  assert.equal(judge(ride(20, 0, '2026-10-20T05:42:00'), { prev7: [early] }).strong, false);
+  assert.equal(judge(ride(20, 0, '2026-10-20T05:42:00'), { prev7: [night] }).strong, true); // sova skřivana neblokuje
+  const n = judge({ ...ride(20, 0, '2026-10-20T21:30:00'), moving_time_s: 3600 }, { prev7: [night] });
+  assert.equal(n.kind, 'night'); assert.equal(n.strong, false);
+  const ctx = praiseContext({ ...ride(20, 0, '2026-10-20T05:42:00'), strava_id: 9 }, [{ ...early, strava_id: 1 }, { ...ride(20, 0, '2026-10-12T05:10:00'), strava_id: 2 }]);
+  assert.equal(ctx.prev7.length, 1); // 12. 10. je víc než 7 dní zpět
+});
+
 test('slabší pochvala: návrat – bez notifikace', () => {
   const c = judge(ride(20, 0, '2026-10-20T08:00:00'), { lastBefore: '2026-10-01' });
   assert.equal(c.kind, 'comeback'); assert.match(c.text, /po 19 dnech/);

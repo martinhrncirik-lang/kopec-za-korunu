@@ -574,3 +574,22 @@ body:has(.photo-hero.home) > .top { display: none; } /* bez lišty s logem, aby 
 .install-guide ol { margin: 0; padding-left: 1.4em; line-height: 1.7; }
 .install-guide li { margin-bottom: 4px; }
 .install-guide.compact { margin: 6px 0 0; font-size: .92rem; }
+
+/* Sova (9. 12.): noční obloha s měsícem a hvězdami – tmavá, takže texty světlé */
+.ride-intro.mood-night, .rim.mood-night {
+  --ink: #eef1fb; --ink-soft: rgba(238, 241, 251, .8); --gold-deep: #f2cf6e;
+  color: var(--ink);
+  background: linear-gradient(180deg, #0d1633 0%, #1a2752 45%, #33467a 100%);
+}
+.mood-night .ri-hill-back, .rim.mood-night .rm-hill-back { fill: #2b4a52; }
+.mood-night .ri-hill-front, .rim.mood-night .rm-hill-front { fill: #16302e; }
+.mood-night .ri-road, .rim.mood-night .rm-road { stroke: #f6ead0; opacity: .85; filter: none; }
+.mood-night .ri-praise, .rim.mood-night .rm-praise { background: rgba(10, 18, 42, .5); border-color: rgba(242, 207, 110, .55); }
+.mood-night .ri-skip, .rim.mood-night .rm-skip { color: rgba(238, 241, 251, .6); }
+.mood-night .ri-panel { background: rgba(12, 20, 46, .62); border-color: rgba(242, 207, 110, .3); }
+.mood-night .ri-pop line, .rim.mood-night .rm-pop line { stroke: #c9d2e8; }
+.ri-moon, .rm-moon { fill: #f4ecc8; filter: drop-shadow(0 0 14px rgba(244, 236, 200, .7)); animation: rm-moonrise 3s .1s cubic-bezier(.2, .7, .3, 1) both; }
+@keyframes rm-moonrise { from { transform: translateY(40px); opacity: 0; } }
+.ri-stars, .rm-stars { position: absolute; inset: 0; pointer-events: none; z-index: 0; }
+.ri-stars span, .rm-stars span { position: absolute; border-radius: 50%; background: #fff; box-shadow: 0 0 4px rgba(255, 255, 255, .8); animation: rm-twinkle ease-in-out infinite alternate; }
+@keyframes rm-twinkle { from { opacity: .25; } to { opacity: 1; } }
