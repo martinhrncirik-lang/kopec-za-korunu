@@ -78,3 +78,9 @@ alter table athletes add column if not exists lastname text;
 alter table athletes add column if not exists last_device text;
 alter table athletes add column if not exists last_device_at timestamptz;
 alter table push_subscriptions add column if not exists device text;
+
+-- 9. 12. 2026: pořadové číslo sportovce (1, 2, 3… podle prvního propojení, bez děr; id a VS beze změny)
+alter table athletes add column if not exists poradi int unique;
+update athletes a set poradi = s.n
+from (select id, row_number() over (order by created_at, id) as n from athletes) s
+where a.id = s.id and a.poradi is null;
