@@ -2,7 +2,7 @@
 import { useState } from 'react';
 
 const OPTIONS = [
-  ['svih', 'Jen při švihu a měsíční výpis', 'Rekordy, Gran Fondo, série, milníky, jízdy pod 5 °C, škřivani a sovy. Obyčejná jízda se tiše zapíše.'],
+  ['svih', 'Jen při švihu a měsíční výpis', 'Rekordy, Gran Fondo, série, milníky, jízdy pod 5 °C, skřivani a sovy. Obyčejná jízda se tiše zapíše.'],
   ['all', 'Po každé jízdě', 'Krátká zpráva s kilometry po každé aktivitě.'],
   ['monthly', 'Jen měsíční výpis', 'Jednou měsíčně, nic víc.'],
 ];

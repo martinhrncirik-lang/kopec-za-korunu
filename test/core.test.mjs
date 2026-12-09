@@ -75,7 +75,7 @@ test('zima pod 5 °C – silná pochvala s notifikací', () => {
   assert.equal(judge(ride(20, 0, '2026-11-20T08:00:00', { avg_temp: null }), {}), null); // zařízení teplotu neměří
 });
 
-test('škřivan a sova – s notifikací (jízda i běh)', () => {
+test('skřivan a sova – s notifikací (jízda i běh)', () => {
   const e = judge(ride(20, 0, '2026-10-20T05:42:00'), {});
   assert.equal(e.kind, 'early'); assert.equal(e.strong, true); assert.match(e.text, /^Start v 5:42/);
   assert.equal(judge(ride(20, 0, '2026-10-20T06:00:00'), {}), null);
@@ -86,7 +86,7 @@ test('škřivan a sova – s notifikací (jízda i běh)', () => {
   assert.match(late('2026-10-20T21:30:00', 1800, 'Run').text, /^Doběh ve 22:00/);
   assert.equal(late('2026-10-20T21:00:00', 3540), null); // 21:59
   assert.match(late('2026-10-20T23:30:00', 3600).text, /^Dojezd v 0:30/); // přes půlnoc
-  assert.equal(late('2026-10-20T01:15:00', 1800).kind, 'night'); // start po půlnoci = sova, ne škřivan
+  assert.equal(late('2026-10-20T01:15:00', 1800).kind, 'night'); // start po půlnoci = sova, ne skřivan
 });
 
 test('slabší pochvala: návrat – bez notifikace', () => {
