@@ -44,6 +44,10 @@ const COINS = Array.from({ length: 22 }, (_, i) => {
 const FLAKES = Array.from({ length: 40 }, (_, i) => ({
   left: rnd(i, 3.3) * 100, size: 3 + rnd(i, 7.7) * 5, dur: 4 + rnd(i, 5.1) * 5, delay: -rnd(i, 2.9) * 8, drift: (rnd(i, 6.1) - 0.5) * 60,
 }));
+// Sova: hvězdy jen v horní části oblohy (pod nimi jsou kopce a texty), pomalu blikají
+const STARS = Array.from({ length: 36 }, (_, i) => ({
+  left: rnd(i, 4.4) * 100, top: rnd(i, 8.3) * 55, size: 1.5 + rnd(i, 1.9) * 2.5, dur: 2 + rnd(i, 3.7) * 3, delay: -rnd(i, 5.3) * 5,
+}));
 
 // Krajina sahá daleko do stran a škáluje se podle výšky (meet), takže se na širokém
 // displeji nic neuřízne: místo zvětšení se jen ukáže víc kopců vedle. Silnice začíná
@@ -156,6 +160,14 @@ export default function RideIntroPhone({ km, elevation, praise, strong, amount, 
     <div className={cls.filter(Boolean).join(' ')} onClick={skip} role="dialog" aria-label={t.headline}>
       <div className="rm-glow" />
 
+      {mood === 'night' && (
+        <div className="rm-stars" aria-hidden="true">
+          {STARS.map((st, i) => (
+            <span key={i} style={{ left: `${st.left}%`, top: `${st.top}%`, width: st.size, height: st.size, animationDuration: `${st.dur}s`, animationDelay: `${st.delay}s` }} />
+          ))}
+        </div>
+      )}
+
       {mood === 'snow' && (
         <div className="rm-snow" aria-hidden="true">
           {FLAKES.map((f, i) => (
@@ -166,6 +178,12 @@ export default function RideIntroPhone({ km, elevation, praise, strong, amount, 
 
       <svg className="rm-hill" viewBox="40 0 320 220" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
         {mood === 'dawn' && <circle className="rm-sun" cx="305" cy="66" r="26" />}
+        {mood === 'night' && (
+          <g className="rm-moon">
+            <mask id="rm-moon-cut"><rect x="250" y="10" width="110" height="110" fill="#fff" /><circle cx="317" cy="56" r="22" fill="#000" /></mask>
+            <circle cx="305" cy="66" r="26" mask="url(#rm-moon-cut)" />
+          </g>
+        )}
         <path className="rm-hill-back" d={land.back} />
         <path className="rm-hill-front" d={land.front} />
         <path id="rm-road" className="rm-road" d={land.road} pathLength="100" />

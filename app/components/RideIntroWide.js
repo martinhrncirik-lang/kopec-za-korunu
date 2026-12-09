@@ -49,6 +49,10 @@ const COINS = Array.from({ length: 22 }, (_, i) => {
 const FLAKES = Array.from({ length: 44 }, (_, i) => ({
   left: rnd(i, 3.3) * 100, size: 3 + rnd(i, 7.7) * 5, dur: 4 + rnd(i, 5.1) * 5, delay: -rnd(i, 2.9) * 8, drift: (rnd(i, 6.1) - 0.5) * 60,
 }));
+// Sova: hvězdy jen v horní části oblohy (pod nimi jsou kopce a texty), pomalu blikají
+const STARS = Array.from({ length: 48 }, (_, i) => ({
+  left: rnd(i, 4.4) * 100, top: rnd(i, 8.3) * 55, size: 1.5 + rnd(i, 1.9) * 2.5, dur: 2 + rnd(i, 3.7) * 3, delay: -rnd(i, 5.3) * 5,
+}));
 
 const poly = (pts) => pts.map(([x, y]) => `L${r1(x)} ${r1(y)}`).join(' ');
 // Hladká křivka přes body (Catmull-Rom → Bézier).
@@ -206,9 +210,19 @@ export default function RideIntroWide({ km, elevation, praise, strong, amount, f
   const fmt1 = (n) => n.toLocaleString('cs-CZ', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   const cls = ['ride-intro', geo?.wide ? 'wide' : 'narrow', `kind-${t.kind}`, `terrain-${terrain}`, mood && `mood-${mood}`, strong && 'strong', phase === 'exit' && 'exit'];
   const { W, H, k, fx, fy, panelLeft, panelRight, wide } = geo;
+  const my = geo.sun.y - geo.sun.r * 3;
+  const mx = Math.min(geo.sun.x, W - geo.sun.r * 2.2); // celý měsíc uvnitř obrazovky
 
   return (
     <div className={cls.filter(Boolean).join(' ')} onClick={skip} role="dialog" aria-label={t.headline}>
+      {mood === 'night' && (
+        <div className="ri-stars" aria-hidden="true">
+          {STARS.map((st, i) => (
+            <span key={i} style={{ left: `${st.left}%`, top: `${st.top}%`, width: st.size, height: st.size, animationDuration: `${st.dur}s`, animationDelay: `${st.delay}s` }} />
+          ))}
+        </div>
+      )}
+
       {mood === 'snow' && (
         <div className="ri-snow" aria-hidden="true">
           {FLAKES.map((f, i) => (
@@ -219,6 +233,15 @@ export default function RideIntroWide({ km, elevation, praise, strong, amount, f
 
       <svg className="ri-scene" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden="true" style={{ '--rise': `${Math.round(H * 0.12)}px`, '--sunrise': `${Math.round(H * 0.18)}px` }}>
         {mood === 'dawn' && <circle className="ri-sun" cx={geo.sun.x} cy={geo.sun.y} r={geo.sun.r} />}
+        {mood === 'night' && (
+          <g className="ri-moon">{/* měsíc výš než slunce: slunce vychází za kopcem, měsíc má být celý vidět */}
+            <mask id="ri-moon-cut">
+              <rect x={mx - geo.sun.r * 2} y={my - geo.sun.r * 2} width={geo.sun.r * 4} height={geo.sun.r * 4} fill="#fff" />
+              <circle cx={mx + geo.sun.r * 0.45} cy={my - geo.sun.r * 0.38} r={geo.sun.r * 0.85} fill="#000" />
+            </mask>
+            <circle cx={mx} cy={my} r={geo.sun.r} mask="url(#ri-moon-cut)" />
+          </g>
+        )}
         <path className="ri-hill-back" d={geo.back} />
         <path className="ri-hill-front" d={geo.front} />
         <path id="ri-road" className="ri-road" d={geo.road} pathLength="100" style={{ strokeWidth: (terrain === 'climb' ? 2.4 : 3.2) * k * 0.65 }} />
